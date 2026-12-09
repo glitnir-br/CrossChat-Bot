@@ -18,6 +18,8 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(mess
 log = logging.getLogger('crosschat')
 load_dotenv()
 
+WELCOME_MESSAGE_FILTER = os.getenv('WELCOME_MESSAGE_FILTER', '').strip()
+
 
 def b64(value):
     return base64.b64encode(value.encode('utf-8')).decode('ascii')
@@ -158,7 +160,7 @@ class Bridge(discord.Client):
                     finally:
                         queue.task_done()
                 origin, author, text = await exchange(server, 'poll')
-                if text:
+                if text and not (WELCOME_MESSAGE_FILTER and WELCOME_MESSAGE_FILTER.casefold() in text.casefold()):
                     channel = self.get_channel(self.channel_id) or await self.fetch_channel(self.channel_id)
                     await channel.send(f'[{origin}] {author}: {text}'[:2000], allowed_mentions=discord.AllowedMentions.none())
                 await asyncio.sleep(0.5 if not queue.empty() or text else 2)

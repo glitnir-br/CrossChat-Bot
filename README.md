@@ -18,6 +18,8 @@ Se estiver atualizando de uma versão anterior, substitua a antiga variável `CR
 
 O bot consulta cada servidor independentemente: mensagens locais `/s` chegam uma vez ao Discord; mensagens de usuários no canal são enviadas a cada servidor. Mensagens de outros bots e webhooks são ignoradas. Menções são desativadas nas publicações. Imagens e arquivos não são transferidos ao jogo: são representados por avisos em texto, como `[imagem anexada]` e `[arquivo: mapa.pdf]`. Emojis aparecem como `[emoji]`. As mensagens para o jogo são limitadas a 500 caracteres.
 
+Para ignorar mensagens de boas-vindas enviadas pelo jogo, configure `WELCOME_MESSAGE_FILTER="Bem-Vindo a Glitnir Awakening!"` no `.env`. Toda mensagem do jogo que contiver esse trecho será ignorada, sem diferenciar letras maiúsculas de minúsculas, mesmo que haja outros textos antes ou depois. Deixe a variável vazia ou remova-a para desativar o filtro. O filtro não se aplica às mensagens enviadas do Discord para o jogo.
+
 ## Rede e limitações
 
 As conexões TCP são autenticadas por HMAC, **mas não são criptografadas**. Use uma rede privada/VPN ou um túnel TLS entre o bot e cada servidor; não exponha essa comunicação em texto puro na internet. O endereço configurado deve apontar para o túnel quando ele for usado. Confirme que sua hospedagem permite conexões TCP de saída para as portas escolhidas.
