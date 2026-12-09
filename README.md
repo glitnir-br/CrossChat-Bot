@@ -7,10 +7,12 @@ Bot independente para encaminhar mensagens entre um canal do Discord e os servid
 1. Crie uma aplicação e um bot no Discord Developer Portal. Ative **Message Content Intent** na página Bot e instale o bot no servidor com permissão para ver o canal e enviar mensagens.
 2. Instale as dependências com `python -m pip install -r requirements.txt`.
 3. Copie `.env.example` para `.env`, configure o token e o ID do canal. Não compartilhe o token ou o `.env`.
-4. Em `CROSSCHAT_SERVERS`, configure os endereços e portas TCP dos listeners CrossChat. O campo `secret` deve corresponder a `[Discord] SharedSecret` no servidor indicado. Use chaves aleatórias longas, diferentes da chave entre servidores.
+4. Configure as variáveis `CROSSCHAT_SERVER_1_NAME`, `HOST`, `PORT` e `SECRET` e as equivalentes com `SERVER_2`, seguindo o `.env.example`. Use o endereço e a porta TCP do listener CrossChat; `SECRET` deve corresponder a `[Discord] SharedSecret` no servidor indicado. Use chaves aleatórias longas, diferentes da chave entre servidores. Para adicionar outro servidor, repita as quatro variáveis usando outro número. Para usar apenas um servidor, remova as quatro variáveis do segundo.
 5. Inicie com `python main.py`. Os servidores devem permitir conexões TCP do bot às portas configuradas.
 
 Em cada servidor habilite `[Discord] Enabled = true` e configure `[Discord] SharedSecret`. Reinicie os servidores após atualizar o plugin. Use a mesma versão atualizada do plugin em servidores e clientes, conforme as instruções do CrossChat.
+
+Se estiver atualizando de uma versão anterior, substitua a antiga variável `CROSSCHAT_SERVERS` pelas variáveis individuais indicadas no `.env.example` e reinicie o bot.
 
 ## Funcionamento
 

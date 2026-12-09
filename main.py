@@ -2,7 +2,6 @@ import asyncio
 import base64
 import hashlib
 import hmac
-import json
 import logging
 import os
 import re
@@ -39,9 +38,20 @@ class Server:
 def load_config():
     token = os.environ['DISCORD_TOKEN'].strip()
     channel = int(os.environ['DISCORD_CHANNEL_ID'])
-    raw_servers = json.loads(os.environ['CROSSCHAT_SERVERS'])
-    servers = [Server(s['name'], s['host'], int(s['port']), s['secret']) for s in raw_servers]
-    if not token or not channel or not servers or any(not s.host or not s.secret or s.secret == 'CHANGE-ME' or not 1 <= s.port <= 65535 for s in servers):
+    indexes = sorted({int(match.group(1)) for key in os.environ
+                      if (match := re.fullmatch(r'CROSSCHAT_SERVER_(\d+)_(?:NAME|HOST|PORT|SECRET)', key))})
+    servers = []
+    for index in indexes:
+        prefix = f'CROSSCHAT_SERVER_{index}_'
+        try:
+            name = os.environ[prefix + 'NAME'].strip()
+            host = os.environ[prefix + 'HOST'].strip()
+            port = int(os.environ[prefix + 'PORT'].strip())
+            secret = os.environ[prefix + 'SECRET'].strip()
+        except (KeyError, ValueError) as exc:
+            raise ValueError(f'Configuração incompleta ou inválida para {prefix}: confira NAME, HOST, PORT e SECRET.') from exc
+        servers.append(Server(name, host, port, secret))
+    if not token or not channel or not servers or any(not s.name or not s.host or not s.secret or s.secret == 'CHANGE-ME' or not 1 <= s.port <= 65535 for s in servers):
         raise ValueError('Configure token, canal e pelo menos um servidor com porta e chave válidas.')
     if len({s.name for s in servers}) != len(servers):
         raise ValueError('Os nomes dos servidores devem ser únicos.')
